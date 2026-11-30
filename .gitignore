@@ -1,7 +1,13 @@
-backend/data/
-*.db
-*.sqlite
-*.sqlite3
-__pycache__/
-.venv/
+# Secrets
 .env
+!.env.example
+
+# Dependencies and build output
+node_modules/
+dist/
+.venv/
+__pycache__/
+.pytest_cache/
+
+# Local data (database and uploads)
+database/data/

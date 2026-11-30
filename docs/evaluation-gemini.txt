@@ -1,0 +1,23 @@
+AI mode: gemini (gemini-3.5-flash-lite)
+
+PASS  01-clean
+PASS  02-missing-address-proof
+PASS  03-date-of-birth-conflict
+PASS  04-expired-identity
+PASS  05-old-address-proof
+PASS  06-harmless-address
+PASS  07-different-address
+PASS  08-different-name
+PASS  09-under-age
+PASS  10-unreadable-identity
+PASS  11-injected-instruction
+PASS  12-several-problems
+PASS  13-two-birth-dates
+PASS  14-missing-declaration
+PASS  15-wrong-signature
+PASS  16-explanation-needed
+
+Planted issues detected: 16/16
+Unexpected findings: 0
+AI calls that failed: 0
+Clean or harmless cases with a false alarm: 0/2
