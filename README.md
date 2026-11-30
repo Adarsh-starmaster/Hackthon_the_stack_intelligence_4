@@ -1,1 +1,0 @@
-# Hackthon_the_stack_intelligence_4
