@@ -36,15 +36,14 @@ class DatabaseTests(unittest.TestCase):
 
         self.assertEqual(row[0], "Alex Example")
 
-    def test_only_accepted_findings_are_returned(self):
-        connection = sqlite3.connect(self.database_path)
-        connection.execute(
-            """
-            INSERT INTO cases (case_id, applicant_label)
-            VALUES (?, ?)
-            """,
-            ("CASE-SYNTH-002", "Morgan Fiction"),
+    def test_rejected_finding_is_not_returned_as_accepted(self):
+        add_case(
+            "CASE-SYNTH-002",
+            "Morgan Fiction",
+            self.database_path,
         )
+
+        connection = sqlite3.connect(self.database_path)
         connection.execute(
             """
             INSERT INTO findings (
@@ -61,10 +60,10 @@ class DatabaseTests(unittest.TestCase):
             (
                 "FIND-SYNTH-001",
                 "CASE-SYNTH-002",
-                "date_of_birth",
-                "material_conflict",
-                "high",
-                "The example dates do not match.",
+                "address",
+                "likely_harmless_variation",
+                "low",
+                "The example address formatting differs.",
                 "pending",
             ),
         )
@@ -89,8 +88,8 @@ class DatabaseTests(unittest.TestCase):
     def test_invalid_decision_is_rejected(self):
         with self.assertRaises(ValueError):
             set_finding_decision(
-                "CASE-SYNTH-002",
-                "FIND-SYNTH-001",
+                "CASE-SYNTH-999",
+                "FIND-SYNTH-999",
                 "maybe",
                 "synthetic_reviewer",
                 self.database_path,

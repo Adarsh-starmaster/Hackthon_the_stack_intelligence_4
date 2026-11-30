@@ -1,0 +1,29 @@
+[
+  {
+    "case_id": "CASE-SYNTH-001",
+    "applicant_label": "Alex Example",
+    "full_name": "Alex Example",
+    "date_of_birth": "1992-04-18",
+    "address": "10 Example Street, Sampletown",
+    "scenario": "clean_application",
+    "synthetic": true
+  },
+  {
+    "case_id": "CASE-SYNTH-002",
+    "applicant_label": "Morgan Fiction",
+    "full_name": "Morgan Fiction",
+    "date_of_birth": "1995-11-02",
+    "address": "8 Test Crescent, Sampletown",
+    "scenario": "missing_address_proof",
+    "synthetic": true
+  },
+  {
+    "case_id": "CASE-SYNTH-003",
+    "applicant_label": "Riley Fiction",
+    "full_name": "Riley Fiction",
+    "date_of_birth": "1988-03-14",
+    "address": "5 Placeholder Avenue, Sampletown",
+    "scenario": "material_date_of_birth_conflict",
+    "synthetic": true
+  }
+]
