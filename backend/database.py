@@ -592,3 +592,341 @@ def get_audit_log(case_id, database_path=DATABASE_PATH):
         return [dict(row) for row in rows]
     finally:
         connection.close()
+def get_case(case_id, database_path=DATABASE_PATH):
+    connection = get_connection(database_path)
+
+    try:
+        row = connection.execute(
+            """
+            SELECT case_id, applicant_label, status, created_at
+            FROM cases
+            WHERE case_id = ?
+            """,
+            (case_id,),
+        ).fetchone()
+
+        return dict(row) if row else None
+    finally:
+        connection.close()
+
+
+def list_cases(database_path=DATABASE_PATH):
+    connection = get_connection(database_path)
+
+    try:
+        rows = connection.execute(
+            """
+            SELECT case_id, applicant_label, status, created_at
+            FROM cases
+            ORDER BY created_at DESC
+            """
+        ).fetchall()
+
+        return [dict(row) for row in rows]
+    finally:
+        connection.close()
+def add_document(
+    case_id,
+    document_id,
+    document_type,
+    filename,
+    is_synthetic=True,
+    database_path=DATABASE_PATH,
+):
+    connection = get_connection(database_path)
+
+    try:
+        connection.execute(
+            """
+            INSERT INTO documents (
+                document_id,
+                case_id,
+                document_type,
+                filename,
+                is_synthetic,
+                processing_status
+            )
+            VALUES (?, ?, ?, ?, ?, 'processed')
+            """,
+            (
+                document_id,
+                case_id,
+                document_type,
+                filename,
+                1 if is_synthetic else 0,
+            ),
+        )
+        connection.commit()
+    finally:
+        connection.close()
+
+
+def add_field_observation(
+    observation_id,
+    case_id,
+    source_type,
+    field_name,
+    field_value,
+    source_quote,
+    document_id=None,
+    page_number=None,
+    database_path=DATABASE_PATH,
+):
+    if source_type not in ("application_form", "document"):
+        raise ValueError("Invalid source type")
+
+    connection = get_connection(database_path)
+
+    try:
+        connection.execute(
+            """
+            INSERT INTO field_observations (
+                observation_id,
+                case_id,
+                document_id,
+                source_type,
+                field_name,
+                field_value,
+                source_quote,
+                page_number
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                observation_id,
+                case_id,
+                document_id,
+                source_type,
+                field_name,
+                field_value,
+                source_quote,
+                page_number,
+            ),
+        )
+        connection.commit()
+    finally:
+        connection.close()
+def add_finding(
+    case_id,
+    finding_id,
+    field_name,
+    finding_type,
+    severity,
+    explanation,
+    database_path=DATABASE_PATH,
+):
+    valid_types = (
+        "missing_information",
+        "field_mismatch",
+        "likely_harmless_variation",
+        "material_conflict",
+        "expired_document",
+        "unreadable_information",
+    )
+
+    valid_severities = ("info", "low", "medium", "high")
+
+    if finding_type not in valid_types:
+        raise ValueError("Invalid finding type")
+
+    if severity not in valid_severities:
+        raise ValueError("Invalid severity")
+
+    connection = get_connection(database_path)
+
+    try:
+        connection.execute(
+            """
+            INSERT INTO findings (
+                finding_id,
+                case_id,
+                field_name,
+                finding_type,
+                severity,
+                explanation,
+                status
+            )
+            VALUES (?, ?, ?, ?, ?, ?, 'pending')
+            """,
+            (
+                finding_id,
+                case_id,
+                field_name,
+                finding_type,
+                severity,
+                explanation,
+            ),
+        )
+        connection.commit()
+    finally:
+        connection.close()
+
+
+def get_case_findings(case_id, database_path=DATABASE_PATH):
+    connection = get_connection(database_path)
+
+    try:
+        rows = connection.execute(
+            """
+            SELECT
+                finding_id,
+                field_name,
+                finding_type,
+                severity,
+                explanation,
+                status,
+                reviewer_label,
+                created_at
+            FROM findings
+            WHERE case_id = ?
+            ORDER BY created_at
+            """,
+            (case_id,),
+        ).fetchall()
+
+        return [dict(row) for row in rows]
+    finally:
+        connection.close()
+def link_finding_to_evidence(
+    finding_id,
+    observation_id,
+    database_path=DATABASE_PATH,
+):
+    connection = get_connection(database_path)
+
+    try:
+        connection.execute(
+            """
+            INSERT INTO finding_evidence (
+                finding_id,
+                observation_id
+            )
+            VALUES (?, ?)
+            """,
+            (finding_id, observation_id),
+        )
+        connection.commit()
+    finally:
+        connection.close()
+
+
+def get_finding_evidence(finding_id, database_path=DATABASE_PATH):
+    connection = get_connection(database_path)
+
+    try:
+        rows = connection.execute(
+            """
+            SELECT
+                o.observation_id,
+                o.source_type,
+                o.document_id,
+                o.field_name,
+                o.field_value,
+                o.source_quote,
+                o.page_number
+            FROM finding_evidence AS fe
+            JOIN field_observations AS o
+                ON o.observation_id = fe.observation_id
+            WHERE fe.finding_id = ?
+            """,
+            (finding_id,),
+        ).fetchall()
+
+        return [dict(row) for row in rows]
+    finally:
+        connection.close()
+def create_request(case_id, request_id, request_text, database_path=DATABASE_PATH):
+    connection = get_connection(database_path)
+
+    try:
+        connection.execute(
+            """
+            INSERT INTO requests (
+                request_id,
+                case_id,
+                request_text,
+                status
+            )
+            VALUES (?, ?, ?, 'draft')
+            """,
+            (request_id, case_id, request_text),
+        )
+        connection.commit()
+    finally:
+        connection.close()
+
+
+def get_request(case_id, database_path=DATABASE_PATH):
+    connection = get_connection(database_path)
+
+    try:
+        row = connection.execute(
+            """
+            SELECT
+                request_id,
+                case_id,
+                request_text,
+                status,
+                created_at
+            FROM requests
+            WHERE case_id = ?
+            ORDER BY created_at DESC
+            LIMIT 1
+            """,
+            (case_id,),
+        ).fetchone()
+
+        return dict(row) if row else None
+    finally:
+        connection.close()
+
+
+def add_audit_event(
+    case_id,
+    actor_label,
+    action,
+    details,
+    database_path=DATABASE_PATH,
+):
+    connection = get_connection(database_path)
+
+    try:
+        connection.execute(
+            """
+            INSERT INTO audit_log (
+                case_id,
+                actor_label,
+                action,
+                details
+            )
+            VALUES (?, ?, ?, ?)
+            """,
+            (case_id, actor_label, action, details),
+        )
+        connection.commit()
+    finally:
+        connection.close()
+
+
+def get_audit_log(case_id, database_path=DATABASE_PATH):
+    connection = get_connection(database_path)
+
+    try:
+        rows = connection.execute(
+            """
+            SELECT
+                audit_id,
+                actor_label,
+                action,
+                details,
+                created_at
+            FROM audit_log
+            WHERE case_id = ?
+            ORDER BY created_at, audit_id
+            """,
+            (case_id,),
+        ).fetchall()
+
+        return [dict(row) for row in rows]
+    finally:
+        connection.close()
