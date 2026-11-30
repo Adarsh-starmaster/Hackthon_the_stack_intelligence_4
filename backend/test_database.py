@@ -100,6 +100,7 @@ class DatabaseTests(unittest.TestCase):
                 "synthetic_reviewer",
                 self.database_path,
             )
+
     def test_finding_has_evidence(self):
         add_case(
             "CASE-SYNTH-100",
@@ -232,7 +233,5 @@ class DatabaseTests(unittest.TestCase):
         self.assertEqual(findings[0]["status"], "accepted")
 
 
-
 if __name__ == "__main__":
     unittest.main()
-

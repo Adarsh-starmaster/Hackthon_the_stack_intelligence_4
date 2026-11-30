@@ -43,3 +43,18 @@ Call `init_database()` before handling requests.
 
 - `add_audit_event(...)`
 - `get_audit_log(case_id)`
+
+## API layer
+
+The API uses `store.py`, which runs multi-step changes in one transaction.
+`init_database()` also adds these columns to new and existing databases:
+
+| Table | Added columns |
+|---|---|
+| `cases` | form fields, `access_code_hash`, `check_round` |
+| `documents` | `stored_name`, `is_current`, `uploaded_at`, `extraction_mode` |
+| `field_observations` | `verified`, `check_round` |
+| `findings` | `rule_id`, `source`, `applicant_text`, `reviewer_note`, `check_round` |
+| `requests` | `drafted_by`, `sent_at` |
+
+Each check creates a new round. Earlier findings are kept for history.
