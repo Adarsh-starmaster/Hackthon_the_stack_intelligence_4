@@ -351,7 +351,19 @@ The system uses deterministic rules for objective checks and AI for interpreting
 - **Human oversight:** All proposed differences and decisions remain subject to reviewer verification.
 
 ---
+## Database setup
 
+The project uses local SQLite storage.
+
+### Requirements
+
+- Python 3.11 or newer
+- Virtual environment recommended
+
+### Install Python dependencies
+
+```bash
+python -m pip install -r requirements.txt
 ## 🧰 Technology Stack
 
 The architecture prioritizes rapid development, explainability, deterministic processing, and reliable human oversight.
