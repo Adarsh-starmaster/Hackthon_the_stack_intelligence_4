@@ -27,6 +27,9 @@
 11. [Parked Problems and Next Steps](#%EF%B8%8F-parked-problems-and-next-steps)
 12. [Solution Summary](#-solution-summary)
 13. [Project Status](#-project-status)
+14. [Rules vs. AI: Division of Responsibility](#️-rules-vs-ai-division-of-responsibility)
+15. [Technology Stack](#-technology-stack)
+16. [Data Storage and Auditability](#️-data-storage-and-auditability)
 
 ---
 
@@ -321,3 +324,87 @@ flowchart LR
 **The Stack Intelligence** · _Evidence first, AI where it helps, humans in control._
 
 </div>
+
+---
+
+## ⚖️ Rules vs. AI: Division of Responsibility
+
+The system uses deterministic rules for objective checks and AI for interpreting unstructured information. Final application decisions always remain with the human reviewer.
+
+| Task | Handled By |
+|---|---|
+| Missing documents, age, expiry, address proof age, and date-of-birth matching | Fixed rules |
+| Known variations (e.g., Rd = Road, capitalization, spacing) | Fixed lookup |
+| Extracting fields from documents | AI |
+| Remaining name and address differences | AI suggests; reviewer decides |
+| Drafting information requests | AI, using accepted findings only, with a template fallback |
+| Approving or rejecting applications | Human reviewer only |
+
+### 🛡️ AI Guardrails
+
+- **Evidence-backed extraction:** Every AI-generated value must include a source quote that appears in the original document. Unsupported values are flagged.
+- **Fixed output schema:** AI responses must conform to a predefined schema and undergo validation.
+- **Untrusted document content:** Document text is treated strictly as data, never as instructions to the model.
+- **No autonomous actions:** The AI cannot approve, reject, or independently take actions on applications.
+- **Controlled drafting:** Generated requests must cover every accepted finding and contain no unrelated claims.
+- **Human oversight:** All proposed differences and decisions remain subject to reviewer verification.
+
+---
+
+## 🧰 Technology Stack
+
+The architecture prioritizes rapid development, explainability, deterministic processing, and reliable human oversight.
+
+| Layer | Technology | Rationale |
+|---|---|---|
+| Frontend | React, TypeScript, Vite, Tailwind CSS | Provides a responsive, component-based interface for applicant and reviewer workflows without unnecessary server-side complexity. |
+| API | Python, FastAPI | Offers lightweight API development and strong integration with document-processing and AI libraries. |
+| Database | SQLite, SQLModel | Provides relational data management and an audit trail without requiring a separate database server. |
+| PDF Processing | pdfplumber | Extracts text from digital PDFs without introducing unnecessary OCR errors. |
+| AI | Gemini Flash-tier model (`google-genai`) + labelled mock | Enables fast document interpretation while supporting development and demonstrations without requiring live AI calls. |
+| AI Framework | Direct SDK calls, Pydantic validation | Keeps the AI pipeline explicit, predictable, and schema-constrained without unnecessary agent frameworks. |
+| Matching | Python normalization, RapidFuzz | Handles known text variations and similarity comparisons deterministically before involving AI. |
+| Access Control | Simulated applicant and reviewer tokens | Demonstrates role-based access and API-level authorization without extensive identity-provider setup. |
+| Testing | pytest, optional Playwright | Supports backend validation and an end-to-end user journey. |
+| Delivery | Local demonstration | Keeps deployment simple and focused on demonstrating the core workflow. |
+
+### Technology Selection Rationale
+
+The selected technologies balance implementation speed, maintainability, and the requirements of the challenge.
+
+- **Frontend:** Next.js and Angular introduce additional complexity or setup overhead. Streamlit offers less control over a responsive, two-role interface.
+- **API:** FastAPI provides a lightweight Python-native backend. Django, Spring Boot, ASP.NET, Express, and NestJS were considered but offer less advantage for this particular document-processing workflow.
+- **Database:** SQLite avoids external database infrastructure while retaining relational structure and auditability. MongoDB is less suitable for linked cases, findings, and reviewer decisions.
+- **PDF Processing:** OCR is excluded from the initial implementation because Tesseract is not available in the current environment. Scanned PDFs are therefore a documented limitation. PyMuPDF was considered, but its AGPL licensing implications make pdfplumber a simpler choice here.
+- **AI:** Gemini Flash-tier models offer a practical balance of speed and capability. Local inference through Ollama would introduce additional setup and performance constraints.
+- **AI Framework:** Direct SDK integration avoids unnecessary abstraction. LangChain, LangGraph, and CrewAI are better suited to more complex agentic workflows.
+- **Matching:** Deterministic normalization and RapidFuzz provide repeatable comparisons. Similarity scores alone are insufficient to determine whether a discrepancy is acceptable.
+- **Access Control:** Simulated tokens demonstrate role separation without the setup overhead of Auth0, Keycloak, or Microsoft Entra ID.
+- **Testing:** pytest covers core backend functionality, with Playwright reserved for a complete demonstration journey.
+- **Delivery:** Local execution is sufficient for the demonstration; containerization and cloud deployment are outside the initial scope.
+
+These choices are scope-dependent rather than universal technology recommendations. Teams with stronger experience in alternative stacks may reasonably choose differently.
+
+---
+
+## 🗄️ Data Storage and Auditability
+
+The system maintains structured records to ensure traceability across the application review lifecycle.
+
+| Entity | Stored Information |
+|---|---|
+| Cases | Application and case details |
+| Documents | Uploaded document metadata and references |
+| Extracted Fields | Extracted value, supporting source quote, and page number |
+| Findings | Detected discrepancies, associated rules, severity, and reviewer decision |
+| Requests | Generated information requests and their contents |
+| Audit Log | Chronological record of relevant system and reviewer actions |
+
+### Data Integrity Principles
+
+- Every extracted field should be traceable to its originating document.
+- Findings retain their associated rule, severity, and decision.
+- Reviewer actions are recorded for accountability.
+- AI-generated suggestions remain distinguishable from verified information.
+- Application approval and rejection remain exclusively human-controlled.
+
