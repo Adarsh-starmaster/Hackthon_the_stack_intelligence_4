@@ -1,0 +1,17 @@
+{
+  "application": {
+    "full_name": "Morgan Fiction",
+    "date_of_birth": "1995-11-02",
+    "address": "8 Test Crescent, Sampletown",
+    "email": "applicant@example.com",
+    "phone": "+00 0000 000000",
+    "account_type": "savings"
+  },
+  "kyc": null,
+  "expected": [
+    [
+      "R1",
+      "kyc_declaration"
+    ]
+  ]
+}

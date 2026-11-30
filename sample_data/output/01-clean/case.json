@@ -1,0 +1,21 @@
+{
+  "application": {
+    "full_name": "Alex Example",
+    "date_of_birth": "1992-04-18",
+    "address": "10 Example Street, Sampletown",
+    "email": "applicant@example.com",
+    "phone": "+00 0000 000000",
+    "account_type": "savings"
+  },
+  "kyc": {
+    "occupation": "Software tester",
+    "annual_income": "3_to_10_lakh",
+    "source_of_funds": "salary",
+    "politically_exposed": false,
+    "foreign_tax_resident": false,
+    "additional_details": "",
+    "signature_name": "Alex Example",
+    "accepted": true
+  },
+  "expected": []
+}

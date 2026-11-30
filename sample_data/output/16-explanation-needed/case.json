@@ -1,0 +1,26 @@
+{
+  "application": {
+    "full_name": "Riley Fiction",
+    "date_of_birth": "1988-03-14",
+    "address": "5 Placeholder Avenue, Sampletown",
+    "email": "applicant@example.com",
+    "phone": "+00 0000 000000",
+    "account_type": "savings"
+  },
+  "kyc": {
+    "occupation": "Software tester",
+    "annual_income": "3_to_10_lakh",
+    "source_of_funds": "salary",
+    "politically_exposed": true,
+    "foreign_tax_resident": false,
+    "additional_details": "",
+    "signature_name": "Riley Fiction",
+    "accepted": true
+  },
+  "expected": [
+    [
+      "R10",
+      "additional_details"
+    ]
+  ]
+}

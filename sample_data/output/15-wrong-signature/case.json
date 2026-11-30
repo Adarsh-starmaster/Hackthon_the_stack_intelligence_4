@@ -1,0 +1,26 @@
+{
+  "application": {
+    "full_name": "Sam Sample",
+    "date_of_birth": "1990-07-09",
+    "address": "12 Lake Road, Sampletown",
+    "email": "applicant@example.com",
+    "phone": "+00 0000 000000",
+    "account_type": "savings"
+  },
+  "kyc": {
+    "occupation": "Software tester",
+    "annual_income": "3_to_10_lakh",
+    "source_of_funds": "salary",
+    "politically_exposed": false,
+    "foreign_tax_resident": false,
+    "additional_details": "",
+    "signature_name": "Taylor Placeholder",
+    "accepted": true
+  },
+  "expected": [
+    [
+      "R9",
+      "full_name"
+    ]
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "application": {
+    "full_name": "Casey Example",
+    "date_of_birth": "2010-01-15",
+    "address": "3 Mock Lane, Sampletown",
+    "email": "applicant@example.com",
+    "phone": "+00 0000 000000",
+    "account_type": "savings"
+  },
+  "kyc": {
+    "occupation": "Software tester",
+    "annual_income": "3_to_10_lakh",
+    "source_of_funds": "salary",
+    "politically_exposed": false,
+    "foreign_tax_resident": false,
+    "additional_details": "",
+    "signature_name": "Casey Example",
+    "accepted": true
+  },
+  "expected": [
+    [
+      "R2",
+      "date_of_birth"
+    ]
+  ]
+}
