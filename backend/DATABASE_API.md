@@ -1,0 +1,45 @@
+# Database API handoff
+
+## Connection
+
+- Database: SQLite
+- Local path: `backend/data/onboarding.db`
+- Foreign keys: enabled
+- Database file: not committed
+
+## Initialization
+
+Call `init_database()` before handling requests.
+
+## Case operations
+
+- `add_case(case_id, applicant_label)`
+- `get_case(case_id)`
+- `list_cases()`
+
+## Document operations
+
+- `add_document(...)`
+
+## Evidence operations
+
+- `add_field_observation(...)`
+- `link_finding_to_evidence(...)`
+- `get_finding_evidence(finding_id)`
+
+## Finding operations
+
+- `add_finding(...)`
+- `get_case_findings(case_id)`
+- `set_finding_decision(...)`
+- `get_accepted_findings(case_id)`
+
+## Request operations
+
+- `create_request(...)`
+- `get_request(case_id)`
+
+## Audit operations
+
+- `add_audit_event(...)`
+- `get_audit_log(case_id)`

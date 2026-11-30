@@ -98,3 +98,47 @@ class DatabaseTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+def test_finding_has_evidence(self):
+    add_case(
+        "CASE-SYNTH-100",
+        "Test Applicant",
+        self.database_path,
+    )
+
+    add_finding(
+        "CASE-SYNTH-100",
+        "FIND-SYNTH-100",
+        "date_of_birth",
+        "material_conflict",
+        "high",
+        "The application and identity document dates differ.",
+        self.database_path,
+    )
+
+    add_field_observation(
+        "OBS-SYNTH-100",
+        "CASE-SYNTH-100",
+        "application_form",
+        "date_of_birth",
+        "1988-03-14",
+        "1988-03-14",
+        None,
+        None,
+        self.database_path,
+    )
+
+    link_finding_to_evidence(
+        "FIND-SYNTH-100",
+        "OBS-SYNTH-100",
+        self.database_path,
+    )
+
+    evidence = get_finding_evidence(
+        "FIND-SYNTH-100",
+        self.database_path,
+    )
+
+    self.assertEqual(len(evidence), 1)
+    self.assertEqual(evidence[0]["field_value"], "1988-03-14")
+
