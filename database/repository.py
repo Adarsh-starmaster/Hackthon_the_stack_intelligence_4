@@ -1,8 +1,8 @@
-"""Database queries used by the API. Multi-step changes run in one transaction."""
+"""All database queries. Multi-step changes run in one transaction."""
 
 from contextlib import contextmanager
 
-from backend.database import get_connection
+from database.connection import get_connection
 
 
 class Conflict(Exception):
@@ -45,6 +45,13 @@ def _case(connection, case_id):
     return dict(row)
 
 
+def _kyc(connection, case_id):
+    row = connection.execute(
+        "SELECT * FROM kyc_declarations WHERE case_id = ?", (case_id,)
+    ).fetchone()
+    return dict(row) if row else None
+
+
 def _require(case, *statuses):
     if case["status"] not in statuses:
         raise Conflict(f"Not allowed while the case status is '{case['status']}'.")
@@ -54,10 +61,11 @@ def create_case(path, case_id, form, access_code_hash):
     with transaction(path) as db:
         db.execute(
             """INSERT INTO cases (case_id, applicant_label, full_name, date_of_birth,
-                   address, email, phone, access_code_hash)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+                   address, email, phone, account_type, access_code_hash)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
             (case_id, form["full_name"], form["full_name"], form["date_of_birth"],
-             form["address"], form["email"], form["phone"], access_code_hash),
+             form["address"], form["email"], form["phone"], form["account_type"],
+             access_code_hash),
         )
         _audit(db, case_id, "applicant", "case_created")
 
@@ -67,11 +75,14 @@ def load_case(path, case_id):
     with transaction(path) as db:
         case = _case(db, case_id)
         current = (case_id, case["check_round"])
-        documents = _rows(
+        history = _rows(
             db,
-            "SELECT * FROM documents WHERE case_id = ? AND is_current = 1 ORDER BY document_type",
+            "SELECT * FROM documents WHERE case_id = ? ORDER BY rowid DESC",
             (case_id,),
         )
+        documents = sorted((d for d in history if d["is_current"]),
+                           key=lambda d: d["document_type"], reverse=True)
+        kyc = _kyc(db, case_id)
         findings = _rows(
             db,
             "SELECT * FROM findings WHERE case_id = ? AND check_round = ? ORDER BY rowid",
@@ -103,6 +114,8 @@ def load_case(path, case_id):
     return {
         "case": case,
         "documents": documents,
+        "document_history": history,
+        "kyc": kyc,
         "findings": findings,
         "fields": fields,
         "requests": requests,
@@ -115,11 +128,15 @@ def list_cases(path):
         return _rows(
             db,
             """SELECT c.case_id, c.applicant_label, c.status, c.created_at, c.check_round,
+                   c.account_type, c.submitted_at,
+                   (SELECT COUNT(*) FROM documents d WHERE d.case_id = c.case_id
+                      AND d.is_current = 1) AS document_count,
                    (SELECT COUNT(*) FROM findings f WHERE f.case_id = c.case_id
                       AND f.check_round = c.check_round) AS finding_count,
                    (SELECT COUNT(*) FROM findings f WHERE f.case_id = c.case_id
                       AND f.check_round = c.check_round AND f.status = 'pending') AS pending_count
-               FROM cases c ORDER BY c.created_at DESC, c.rowid DESC""",
+               FROM cases c
+               ORDER BY COALESCE(c.submitted_at, c.created_at) DESC, c.rowid DESC""",
         )
 
 
@@ -128,14 +145,27 @@ def update_form(path, case_id, form):
         _require(_case(db, case_id), "submitted", "needs_information")
         db.execute(
             """UPDATE cases SET applicant_label = ?, full_name = ?, date_of_birth = ?,
-                   address = ?, email = ?, phone = ? WHERE case_id = ?""",
+                   address = ?, email = ?, phone = ?, account_type = ? WHERE case_id = ?""",
             (form["full_name"], form["full_name"], form["date_of_birth"],
-             form["address"], form["email"], form["phone"], case_id),
+             form["address"], form["email"], form["phone"], form["account_type"], case_id),
         )
         _audit(db, case_id, "applicant", "application_updated")
 
 
-def save_document(path, case_id, document_id, document_type, filename, stored_name):
+def save_kyc(path, case_id, kyc):
+    columns = ("occupation", "annual_income", "source_of_funds", "politically_exposed",
+               "foreign_tax_resident", "additional_details", "signature_name", "accepted")
+    with transaction(path) as db:
+        _require(_case(db, case_id), "submitted", "needs_information")
+        db.execute(
+            f"""INSERT OR REPLACE INTO kyc_declarations (case_id, {", ".join(columns)})
+                VALUES (?, {", ".join("?" for _ in columns)})""",
+            (case_id, *(kyc[c] for c in columns)),
+        )
+        _audit(db, case_id, "applicant", "kyc_declaration_saved")
+
+
+def save_document(path, case_id, document_id, document_type, filename, stored_name, size):
     """Add a document, keeping any earlier version for the history."""
     with transaction(path) as db:
         _require(_case(db, case_id), "submitted", "needs_information")
@@ -145,14 +175,14 @@ def save_document(path, case_id, document_id, document_type, filename, stored_na
         )
         db.execute(
             """INSERT INTO documents (document_id, case_id, document_type, filename,
-                   stored_name, uploaded_at)
-               VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP)""",
-            (document_id, case_id, document_type, filename, stored_name),
+                   stored_name, size_bytes)
+               VALUES (?, ?, ?, ?, ?, ?)""",
+            (document_id, case_id, document_type, filename, stored_name, size),
         )
         _audit(db, case_id, "applicant", "document_uploaded", f"{document_type} {document_id}")
 
 
-def save_check(path, case, document_ids, result):
+def save_check(path, case, kyc, document_ids, result):
     """Store the results of a check, unless the case changed while it was running."""
     case_id = case["case_id"]
     with transaction(path) as db:
@@ -168,7 +198,8 @@ def save_check(path, case, document_ids, result):
             latest[key] == case[key]
             for key in ("status", "check_round", "full_name", "date_of_birth", "address")
         )
-        if not unchanged or current_ids != set(document_ids):
+        changed = current_ids != set(document_ids) or _kyc(db, case_id) != kyc
+        if not unchanged or changed:
             raise Conflict("The case changed while it was being checked. Try again.")
 
         check_round = latest["check_round"] + 1
@@ -202,7 +233,8 @@ def save_check(path, case, document_ids, result):
                 (status, mode, document_id),
             )
         db.execute(
-            "UPDATE cases SET status = 'in_review', check_round = ? WHERE case_id = ?",
+            """UPDATE cases SET status = 'in_review', check_round = ?,
+                   submitted_at = CURRENT_TIMESTAMP WHERE case_id = ?""",
             (check_round, case_id),
         )
         db.execute(
@@ -295,6 +327,16 @@ def send_request(path, case_id, request_id, text):
         db.execute("UPDATE cases SET status = 'needs_information' WHERE case_id = ?", (case_id,))
         _audit(db, case_id, "reviewer", "request_sent",
                f"{request_id}{' edited by reviewer' if edited else ''}")
+
+
+def get_document(path, document_id):
+    with transaction(path) as db:
+        row = db.execute(
+            "SELECT * FROM documents WHERE document_id = ?", (document_id,)
+        ).fetchone()
+    if row is None:
+        raise NotFound("Document not found.")
+    return dict(row)
 
 
 def complete_case(path, case_id):
