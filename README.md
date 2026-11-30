@@ -6,7 +6,7 @@
 
 **One clear request instead of several rounds of back-and-forth.**
 
-`Stage 1: Discover and Frame` · `Retail Banking` · `KYC & Account Opening` · `Synthetic Data Only`
+`Retail Banking` · `KYC & Account Opening` · `Working Prototype` · `Synthetic Data Only`
 
 </div>
 
@@ -16,21 +16,22 @@
 
 1. [Team](#-team)
 2. [At a Glance](#-at-a-glance)
-3. [How to Read the Evidence Labels](#-how-to-read-the-evidence-labels)
-4. [Challenge Context](#-challenge-context)
-5. [Candidate Problem Shortlist](#-candidate-problem-shortlist)
-6. [Selected Problem](#-selected-problem)
-7. [Why We Selected It](#-why-we-selected-it)
-8. [Banking Assumptions and Rules](#-banking-assumptions-and-rules)
-9. [What Success Looks Like](#-what-success-looks-like)
-10. [What Remains Uncertain](#-what-remains-uncertain)
-11. [Parked Problems and Next Steps](#%EF%B8%8F-parked-problems-and-next-steps)
-12. [Solution Summary](#-solution-summary)
-13. [Project Status](#-project-status)
-14. [Rules vs. AI: Division of Responsibility](#️-rules-vs-ai-division-of-responsibility)
-15. [Technology Stack](#-technology-stack)
-16. [System Architecture and Application Journey](#️-system-architecture-and-application-journey)
-17. [Data Storage and Auditability](#️-data-storage-and-auditability)
+3. [Evidence Labels and Context](#-evidence-labels-and-context)
+4. [Choosing the Problem](#-choosing-the-problem)
+5. [The Selected Problem](#-the-selected-problem)
+6. [Our Solution](#-our-solution)
+7. [Architecture](#-architecture)
+8. [Workflow](#-workflow)
+9. [Who Does What](#-who-does-what)
+10. [Technology Stack](#-technology-stack)
+11. [Banking Rules](#-banking-rules)
+12. [Security and API Keys](#-security-and-api-keys)
+13. [Getting Started](#-getting-started)
+14. [Demonstration Script](#-demonstration-script)
+15. [Testing and Results](#-testing-and-results)
+16. [Implemented and Simulated](#-implemented-and-simulated)
+17. [Limitations and Next Steps](#-limitations-and-next-steps)
+18. [Project Structure](#-project-structure)
 
 ---
 
@@ -38,12 +39,12 @@
 
 **Team name:** The Stack Intelligence
 
-| # | Name | Role No|
-|:-:|:--|:--|
-| 1 | Aarav Nautiyal | 123102076 | 
-| 2 | Rachit | 123110012 | 
-| 3 | Nancy Bansal | 123109052 | 
-| 4 | Adarsh Singh | 123102010 | 
+| # | Name |
+|:-:|:--|
+| 1 | Aarav Nautiyal |
+| 2 | Rachit |
+| 3 | Nancy Bansal |
+| 4 | Adarsh Singh |
 
 ---
 
@@ -52,54 +53,52 @@
 | | |
 |:--|:--|
 | **Sector** | Retail banking (fictional bank) |
-| **Journey** | Opening an account for an individual customer, including KYC document checks |
-| **Selected problem** | Document mismatches that cause repeated correction requests |
-| **Who is affected** | Onboarding reviewers and applicants |
-| **AI's role** | Extracts, compares, explains and drafts. It **recommends only**. |
-| **Human's role** | A reviewer accepts or rejects every finding |
-| **Parked** | Assisted-to-digital context loss · Fragmented channels and legacy checks |
+| **Journey** | An individual opens an account, including KYC document checks |
+| **Problem** | Document mismatches that lead to repeated correction requests |
+| **Who is affected** | Applicants and onboarding reviewers (bank employees) |
+| **What we built** | A customer portal, an employee portal, an API, a database and an AI component |
+| **AI's role** | Reads documents, suggests and drafts. It **recommends only** |
+| **Human's role** | An employee accepts or rejects every finding and sends every message |
 
 ---
 
-## 🏷 How to Read the Evidence Labels
+## 🏷 Evidence Labels and Context
 
 | Label | Meaning |
 |:--|:--|
-| 🔵 **Given** | Information supplied in the challenge brief |
-| 🟢 **Researched** | Information supported by a source our team has found |
-| 🟡 **Assumption** | A reasonable condition we have chosen for this exercise |
-| 🟣 **Hypothesis** | Something we believe may be true but still need to validate |
+| 🔵 **Given** | Supplied in the challenge brief |
+| 🟢 **Researched** | Supported by a source our team has found |
+| 🟡 **Assumption** | A condition we chose for this exercise |
+| 🟣 **Hypothesis** | Something we believe but still need to validate |
 
 > [!IMPORTANT]
-> We have **no Researched evidence yet**. Our problem claims are hypotheses, and we present them as such.
-
----
-
-## 🧭 Challenge Context
+> We have **no Researched evidence yet**. Our claims about the problem are hypotheses, and we present them as such.
 
 | Statement | Label |
 |:--|:-:|
 | A fictional organisation offers services to individual customers. | 🔵 Given |
 | Onboarding may begin on a website or with help from an employee. | 🔵 Given |
-| Customers may provide supporting information or documents, which may be reviewed. | 🔵 Given |
+| Customers may provide documents, which may be reviewed. | 🔵 Given |
 | A customer receives an outcome or a request for further action. | 🔵 Given |
 | The sector, regulations, systems and business rules are unspecified. | 🔵 Given |
 | The organisation is a retail bank opening accounts for individuals. | 🟡 Assumption |
 
 ---
 
-## 🔍 Candidate Problem Shortlist
+## 🔍 Choosing the Problem
+
+We shortlisted three problems.
 
 ### Candidate 1 · The Document Correction Loop ✅ _Selected_
 
 | | |
 |:--|:--|
-| **Problem** | When submitted documents do not match application details, reviewers must spot each issue manually and explain it to the applicant. |
+| **Problem** | Submitted documents do not match application details, and reviewers must spot and explain each issue manually |
 | **Who experiences it** | Reviewers and applicants |
-| **Why it may matter** 🟣 | Missed or unclear issues may lead to repeated requests, longer turnaround and applicants who do not know what to do next. |
-| **What supports our view** | 🔵 The brief's journey includes document submission, review and requests for further action. This shows the step exists, **not** that the problem is frequent. |
-| **Assumed** 🟡 | Applications need a form, identity proof and address proof. Reviewers compare them by hand. |
-| **Unknown** | How often mismatches occur, how many correction rounds follow and how long each takes |
+| **Why it may matter** 🟣 | Repeated requests, longer turnaround and applicants who do not know what to do next |
+| **Support** 🔵 | The brief's journey includes submission, review and further requests. This shows the step exists, **not** that the problem is frequent |
+| **Assumed** 🟡 | Applications need forms, identity proof and address proof, compared by hand |
+| **Unknown** | How often mismatches occur, how many rounds follow and how long they take |
 
 ### Candidate 2 · Lost Context Between Assisted and Digital Onboarding ⏸ _Parked_
 
@@ -107,46 +106,73 @@
 
 | | |
 |:--|:--|
-| **Problem** | A customer starts with an employee (by phone or in person), switches online, and the context does not carry over. |
+| **Problem** | A customer starts with an employee, switches online, and the context does not carry over |
 | **Who experiences it** | Applicants and onboarding employees |
-| **Why it may matter** 🟣 | Customers may repeat information or restart steps, and important details may be lost. |
-| **What supports our view** | 🔵 The brief says onboarding may start digitally or with an employee. It does **not** say context is lost between them. |
-| **Assumed** 🟡 | Employees record conversation notes, and customers continue online afterwards. |
-| **Unknown** | How often customers switch channels and what information is actually lost |
-| **Candidate response** | _OnboardSync_: AI structures employee notes, flags uncertain details and lets the customer confirm them online. |
+| **Why it may matter** 🟣 | Customers may repeat information or restart steps, and details may be lost |
+| **Support** 🔵 | The brief says onboarding may start digitally or with an employee. It does **not** say context is lost |
+| **Assumed** 🟡 | Employees record notes and customers continue online afterwards |
+| **Unknown** | How often customers switch channels and what is actually lost |
+| **Possible response** | _OnboardSync_: AI structures employee notes, flags uncertain details and lets the customer confirm them |
 
 ### Candidate 3 · Fragmented Channels and Legacy Checks ⏸ _Parked_
 
 | | |
 |:--|:--|
-| **Problem** | Channel intake, document records and legacy core checks are disconnected or joined by ad-hoc workarounds, so teams piece context together manually. |
+| **Problem** | Intake channels, document records and legacy checks are disconnected, so teams piece context together manually |
 | **Who experiences it** | Reviewers, assisted agents, integration engineers and applicants |
-| **Why it may matter** 🟣 | Broken handoffs and inconsistent status checks may cause duplicate requests, slower turnaround and delivery that struggles beyond demos. |
-| **What supports our view** | 🔵 The brief says the journey may involve several teams, systems and parties. It does **not** describe them as fragmented. |
-| **Assumed** 🟡 | Several systems hold parts of one application. Legacy checks can be simulated. |
+| **Why it may matter** 🟣 | Duplicate requests, slower turnaround and solutions that struggle beyond demos |
+| **Support** 🔵 | The brief says several teams and systems may be involved. It does **not** call them fragmented |
+| **Assumed** 🟡 | Several systems hold parts of one application; legacy checks can be simulated |
 | **Unknown** | The real system landscape, integration limits and where handoffs fail |
+
+### Comparison
+
+| Criterion | 1. Correction loop ✅ | 2. Lost context | 3. Fragmented systems |
+|:--|:--|:--|:--|
+| **Users** | Clear: reviewer and applicant | Clear: applicant and employee | Many groups, broad focus |
+| **Fit for AI** | Extraction, comparison, drafting | Mainly structuring notes | Mostly integration work |
+| **Rules vs AI** | Clear boundary | Clear but narrow | Depends on unknown systems |
+| **Testable in the time** | Issues can be planted in synthetic cases | Captured facts can be checked | Hard to test realistically with mocks |
+| **Main risk** | Document extraction takes too long | Seen as form pre-filling | Scope too large |
+
+_These are team judgements, not measured results._
+
+### Why we chose Candidate 1
+
+- ✔️ A **focused slice** of the journey with a visible before and after.
+- ✔️ AI has a **useful but limited role**, while important rules stay fixed.
+- ✔️ It can be **tested** against cases with known correct answers.
+- ✔️ It connects **document checking** with **applicant communication**.
+- ⚠️ Document checking is a common idea, so we focus on the full **resolution loop**: evidence, decision, one request, resubmission and recheck.
+
+### Why not the other two
+
+| Parked | Why not now | What we would do next |
+|:--|:--|:--|
+| **Candidate 2** | AI's role is narrow, and we must first show that a shared structured form would not solve it | Interview employees about handoffs → compare a shared form with AI note structuring → prototype customer-confirmed context |
+| **Candidate 3** | Too broad, depends on unknown systems, and mocks cannot show it credibly | Map one journey → find the most frequent break → test a shared case status against simulated legacy checks |
+
+Parking them does not mean they matter less. We have no evidence ranking the three by real-world impact.
 
 ---
 
-## 🎯 Selected Problem
+## 🎯 The Selected Problem
 
 > ### 🟣 Problem Statement (Hypothesis)
 >
 > **When a bank applicant's submitted documents do not match their application details, onboarding reviewers must spot each issue manually and explain it to the applicant. Missed or unclear issues lead to repeated requests, longer turnaround and applicants who do not know what to do next.**
 
-### Who is affected
-
 | Participant | Suspected pain 🟣 |
 |:--|:--|
-| 🧑‍💼 **Onboarding reviewer** | Repetitive comparison, easy-to-miss details and rewriting the same explanations |
-| 🙋 **Applicant** | Unclear requests, repeated resubmission and uncertainty about progress |
-| 🏦 **Bank** (indirect) | Extra workload, delayed account activation and more support queries |
+| 🧑‍💼 **Reviewer** | Repetitive comparison, easy-to-miss details, rewriting the same explanations |
+| 🙋 **Applicant** | Unclear requests, repeated uploads, uncertainty about progress |
+| 🏦 **Bank** | Extra workload, delayed activation, more support queries |
 
-### The suspected loop
+### The loop we believe happens today
 
 ```mermaid
 flowchart LR
-    A[Applicant submits<br/>form and documents] --> B[Reviewer checks<br/>manually]
+    A[Applicant submits<br/>forms and documents] --> B[Reviewer checks<br/>manually]
     B --> C{Issue found?}
     C -- Yes --> D[Request correction]
     D --> E[Applicant resubmits]
@@ -155,168 +181,409 @@ flowchart LR
 ```
 
 > [!NOTE]
-> This diagram shows what we **believe** happens. It has not been observed or validated.
+> This has not been observed or validated.
 
 ---
 
-## 💡 Why We Selected It
+## 🧩 Our Solution
 
-| Criterion | Candidate 1 ✅ | Candidate 2 | Candidate 3 |
+| For the customer | For the bank employee |
+|:--|:--|
+| Fills in the account opening form and KYC declaration | Sees applications arrive in a queue |
+| Uploads identity and address proof | Reads each finding beside its **source text** |
+| Follows the application status | Opens PDFs, or reads the **full application** |
+| Receives **one** plain-language request | **Accepts or rejects** each finding |
+| Corrects everything and resubmits | Edits and sends the request, or completes the checks |
+
+It separates likely harmless variations (_"Rd"_ and _"Road"_) from material conflicts (_different dates of birth_).
+
+### Alternatives we compared
+
+| Alternative | Trade-off | Decision |
+|:--|:--|:--|
+| Manual checklist | Predictable, but comparison stays manual | Rejected |
+| Better form validation | Stops some typing errors, but ignores documents | Used as one part |
+| Fixed rules only | Explainable, but cannot read varied layouts well | Used for objective checks |
+| AI decides the outcome | Fast, but unsafe and hard to explain | Rejected |
+| **Rules + AI + human review** | Needs guardrails and testing | ✅ **Selected** |
+
+---
+
+## 🧱 Architecture
+
+![System architecture](docs/diagrams/architecture.svg)
+
+| Layer | Folder | Responsibility |
+|:--|:--|:--|
+| 🖥 **User interface** | `frontend/` | Customer and employee screens, dark theme |
+| ⚙️ **API** | `backend/` | Access checks, validation, workflow, rules |
+| 🗄 **Data** | `database/` | Records, history, activity log and uploaded files |
+| 🤖 **AI** | `backend/services/ai.py` | Extraction, difference suggestions, drafting |
+
+> [!TIP]
+> The browser talks **only** to the API. The database and the API key are never exposed to it.
+
+### Database
+
+![Database tables](docs/diagrams/data-model.svg)
+
+---
+
+## 🔄 Workflow
+
+### One application, start to finish
+
+```mermaid
+sequenceDiagram
+    actor C as Customer
+    participant UI as React app
+    participant API as FastAPI
+    participant DB as SQLite and files
+    participant AI as Gemini
+    actor E as Employee
+
+    C->>UI: Fill forms and upload PDFs
+    UI->>API: Send with access code
+    API->>DB: Validate and save
+    C->>UI: Submit application
+    UI->>API: Run checks
+    API->>API: Read PDF text
+    API->>AI: Extract fields with quotes
+    AI-->>API: Values, quotes, pages
+    API->>API: Verify quotes and apply rules
+    API->>AI: Classify unclear differences
+    AI-->>API: Suggestion and reason
+    API->>DB: Save findings and evidence
+    E->>API: Accept or reject each finding
+    E->>API: Ask for a draft
+    API->>AI: Word the accepted items
+    AI-->>API: Draft
+    API->>API: Check draft or use template
+    E->>API: Review and send
+    API->>DB: Save request and log
+    C->>UI: Read request, correct and resubmit
+    UI->>API: Run checks again
+```
+
+### Case status
+
+![Case status](docs/diagrams/case-status.svg)
+
+| Status | Customer sees | Employee sees |
+|:--|:--|:--|
+| `submitted` | Not yet sent | Being filled in |
+| `in_review` | With our team | Ready for review |
+| `needs_information` | Action needed | Waiting for customer |
+| `complete` | Checks complete | Checks complete |
+
+> `complete` means the document checks are finished. It is **not** an account approval.
+
+---
+
+## 🤖 Who Does What
+
+```mermaid
+flowchart TD
+    A[Forms and PDFs received] --> B[Code: validate and read PDF text]
+    B --> C[AI: extract fields with quotes]
+    C --> D{Code: quote found<br/>in the document?}
+    D -- No --> H[Flag as unverified]
+    D -- Yes --> E[Code: fixed rules]
+    E --> F{Names or addresses<br/>still differ?}
+    F -- Yes --> G[AI: suggest harmless or material]
+    F -- No --> I[Findings]
+    G --> I
+    H --> I
+    I --> J[Person: accept or reject]
+    J --> K[AI: draft one request]
+    K --> L{Code: draft faithful?}
+    L -- No --> M[Use template]
+    L -- Yes --> N[Person: check and send]
+    M --> N
+
+    classDef ai fill:#ffedd5,stroke:#c2410c,color:#000
+    classDef code fill:#ede9fe,stroke:#6d28d9,color:#000
+    classDef person fill:#dcfce7,stroke:#15803d,color:#000
+    class C,G,K ai
+    class B,D,E,F,H,I,L,M code
+    class J,N person
+```
+
+🟧 AI  ·  🟪 Fixed code  ·  🟩 Person
+
+### Step by step
+
+| # | Step | Done by | How it is checked |
+|:-:|:--|:--|:--|
+| 1 | Validate forms and files | ⚙️ Code | Schemas, PDF type and size limits |
+| 2 | Read text from PDFs | ⚙️ Code (pdfplumber) | Unreadable files are flagged |
+| 3 | Extract names, dates, ID number, address | 🤖 **AI** | Fixed format; the quote must exist and contain the value |
+| 4 | Missing items, age, expiry, proof age, date of birth | ⚙️ Fixed rules | Automated tests |
+| 5 | Known variations such as "Rd" = "Road" | ⚙️ Fixed lookup | Automated tests |
+| 6 | Different house numbers | ⚙️ Fixed rule | Always material |
+| 7 | Other name and address differences | 🤖 **AI suggests** | Only two allowed answers, with a reason |
+| 8 | Accept or reject findings | 🧑‍💼 **Employee** | Source text shown |
+| 9 | Word the request | 🤖 **AI** | Same items and numbers, no new links; otherwise template |
+| 10 | Send the request or complete checks | 🧑‍💼 **Employee** | Blocked while findings are undecided |
+| 11 | Approve or reject the account | 🚫 **Never AI** | Outside this system |
+
+### What the AI receives and cannot do
+
+| Receives | Cannot |
+|:--|:--|
+| Document text and the fields to find | Access the database or files |
+| Two differing names or addresses | Change a case or its status |
+| Instructions for accepted findings | Approve, reject or send anything |
+
+Full details: [AI design note](docs/ai-design-note.md).
+
+---
+
+## 🧰 Technology Stack
+
+| Layer | Technology | Why we use it | Why not the alternatives |
 |:--|:--|:--|:--|
-| **Clear users** | Reviewer and applicant | Applicant and employee | Many groups, broad focus |
-| **Fit for AI** | Extraction, comparison and drafting | Mainly structuring notes | Less clear; much is integration work |
-| **Fixed rules vs AI** | Clear boundary | Clear but narrow | Depends on unknown systems |
-| **Testable in the time available** | Known issues can be planted in synthetic cases | Captured facts can be checked | Hard to test realistically with mocks |
-| **Main risk** | Document extraction takes too long | Seen as form pre-filling | Scope too large |
+| **Frontend** | React, TypeScript | Reusable screens; types catch mistakes early | Angular needs more setup; Streamlit gives less control over two-role screens |
+| **Build tool** | Vite | Fast start and rebuilds | Next.js server features are unnecessary beside a Python API |
+| **Styling** | Tailwind CSS | Consistent, responsive styling quickly | Large component libraries add weight we do not need |
+| **API** | Python, FastAPI | Built-in validation and API test page; strong PDF and AI libraries | Express, Spring Boot and ASP.NET suit this workflow less; Django is more than needed |
+| **Validation** | Pydantic | One schema checks both user input and AI output | Hand-written checks are easier to get wrong |
+| **Database** | SQLite (`sqlite3`) | No server to install; relational with constraints | PostgreSQL and MySQL need a server; MongoDB fits linked records less well |
+| **PDF text** | pdfplumber | Reads digital PDFs; MIT licence | OCR adds errors and setup; PyMuPDF has an AGPL licence |
+| **AI** | Gemini `gemini-3.5-flash-lite` | Responded quickly in our trial and passed our synthetic cases | A slower Flash model had failures in a trial we did not diagnose; local models were not set up |
+| **AI integration** | `google-genai`, direct calls | Short fixed steps that are easy to explain | LangChain, LangGraph and CrewAI suit more complex agent workflows |
+| **Matching** | Python lookup, RapidFuzz | Repeatable; RapidFuzz scores similarity in mock mode | A score alone cannot say whether a difference matters |
+| **Key protection** | Windows DPAPI | Built into Windows; no password to manage | A cloud secret manager needs accounts and hosting |
+| **Testing** | pytest | Covers API, rules, database and AI safeguards | A browser test suite was left out for time |
+| **Delivery** | Local, `run.bat` | One double-click for a demo | Docker and cloud hosting are not needed yet |
 
-_These comparisons are team judgements, not measured results._
-
-**Our reasoning**
-
-- ✔️ It is a **focused slice** of the journey with a visible before and after.
-- ✔️ AI has a **useful but limited role**, while important rules stay deterministic.
-- ✔️ It can be **tested** against synthetic cases with known correct answers.
-- ✔️ It connects **document verification** with **applicant communication**.
-- ⚠️ Document checking is a common idea, so our focus is the full **resolution loop**: evidence, reviewer decision, one clear request, resubmission and recheck.
+> These choices fit this scope and time. They are not universal recommendations.
 
 ---
 
-## 🏛 Banking Assumptions and Rules
+## 🏛 Banking Rules
 
 > [!WARNING]
-> Everything in this section is a 🟡 **Assumption** for a fictional bank. These are **not** real regulatory requirements and must not be treated as KYC compliance guidance.
+> Every rule is a 🟡 **Assumption** for a fictional bank. These are **not** regulatory requirements or KYC compliance guidance.
 
-### Required submissions
-
-| Item | Assumed content |
+| Submission | Content |
 |:--|:--|
-| 📝 Application form | Name, date of birth, address and contact details |
-| 🪪 Identity proof | Name, date of birth, ID number and expiry date |
-| 🏠 Address proof | Name, address and issue date |
-
-### Assumed checks
+| 📝 Account opening form | Account type, name, date of birth, address, contact details |
+| 🧾 KYC declaration | Occupation, income band, source of funds, declarations, signature name |
+| 🪪 Identity proof (PDF) | Name, date of birth, ID number, expiry date |
+| 🏠 Address proof (PDF) | Name, address, issue date |
 
 | ID | Rule | Handled by |
 |:-:|:--|:--|
-| R1 | All three submissions must be present | ⚙️ Fixed rule |
-| R2 | Applicant must be at least 18 years old | ⚙️ Fixed rule |
-| R3 | Identity proof must not be expired | ⚙️ Fixed rule |
-| R4 | Address proof must be issued within the last 3 months | ⚙️ Fixed rule |
-| R5 | Date of birth must match exactly across form and identity proof | ⚙️ Fixed rule |
-| R6 | Differences in name or address are classed as likely harmless or material | 🤖 AI suggests, 🧑‍💼 reviewer decides |
-| R7 | Unclear or unreadable information is flagged, never guessed | 🤖 AI flags, 🧑‍💼 reviewer decides |
-| R8 | No application is approved or rejected by AI | 🧑‍💼 Human only |
+| R1 | KYC declaration, identity proof and address proof are present | ⚙️ Fixed rule |
+| R2 | Applicant is at least 18 | ⚙️ Fixed rule |
+| R3 | Identity proof has not expired (expiry today is valid) | ⚙️ Fixed rule |
+| R4 | Address proof is no older than 3 calendar months | ⚙️ Fixed rule |
+| R5 | Date of birth matches exactly | ⚙️ Fixed rule |
+| R6 | Name and address differences are classified | ⚙️ Lookup, 🤖 AI suggests, 🧑‍💼 decides |
+| R7 | Unclear or unreadable information is flagged, never guessed | ⚙️ Code flags, 🧑‍💼 decides |
+| R8 | AI never approves or rejects an application | 🧑‍💼 Human only |
+| R9 | KYC signature name matches the application name | ⚙️ Lookup, 🤖 AI suggests, 🧑‍💼 decides |
+| R10 | A "Yes" on political exposure or foreign tax residency needs an explanation | ⚙️ Fixed rule |
 
-### Constraints
+Also assumed: numeric dates are day first; "St" means street and "Dr" means drive in addresses.
 
-- Only **synthetic** customers, documents and identifiers are used.
-- Document content is treated as **untrusted input**, never as instructions to the AI.
-- No connection to real banking, identity or government systems.
-
-### Out of scope
-
-Fraud detection · Face matching · Sanctions or anti-money-laundering screening · Credit decisions · Real identity verification · Handwriting recognition
+**Out of scope:** fraud detection, face matching, sanctions or anti-money-laundering screening, credit decisions, real identity verification, handwriting and scanned documents.
 
 ---
 
-## 📈 What Success Looks Like
+## 🔐 Security and API Keys
 
-**Intended outcome:** an applicant receives **one complete, understandable request**, and a reviewer can check every finding against its source.
+### Protecting the API key
 
-| Measure | Proposed target 🟡 |
+| Layer | Protection |
 |:--|:--|
-| Planted issues detected | At least 90% |
-| False alarms on clean or harmless cases | 10% or fewer |
-| Findings linked to source text | 100% |
-| Applications approved or rejected by AI | Zero |
-| Injected instructions changing an outcome | Zero |
-| Correction rounds per case | Fewer than a one-issue-at-a-time baseline |
-| Request clarity | A person outside the build team can state what to fix |
+| 1️⃣ **Encrypted** | The key is stored as `GEMINI_API_KEY_ENCRYPTED` using Windows data protection. Only the same Windows user on the same computer can decrypt it |
+| 2️⃣ **Not committed** | `backend/.env` is listed in `.gitignore` |
+| 3️⃣ **Checked** | A pre-commit hook blocks `.env` files and recognised key patterns |
+| 4️⃣ **Server only** | The browser never receives the key |
 
-> [!NOTE]
-> These are targets, **not results**. A small synthetic test set cannot prove real-world impact, and the baseline comparison is a simulation.
+**Add or replace your key** (you paste it at a hidden prompt):
 
----
-
-## ❓ What Remains Uncertain
-
-| Open question | How we would validate it |
-|:--|:--|
-| How common are document mismatches? | Find published sources; review anonymised case data with permission |
-| How many correction rounds occur? | Interview onboarding staff; measure case histories |
-| Are unclear requests a major cause of repeats? | Interview applicants and reviewers |
-| Will reviewers trust and check AI findings, or accept them blindly? | Observe reviewers using the prototype, including with deliberately wrong findings |
-| Can AI separate harmless variations from real conflicts reliably and fairly? | Test varied name and address formats and record errors by type |
-| Will extraction work on lower-quality documents? | Test beyond clean samples in a later iteration |
-
----
-
-## ⏸️ Parked Problems and Next Steps
-
-| Parked problem | Why we parked it | What we would do next |
-|:--|:--|:--|
-| **Candidate 2:** Assisted-to-digital context loss | AI role is narrower, and we must first show why a shared structured form would not solve it | 1. Interview employees about what is lost at handoff<br/>2. Compare a shared form with AI note structuring<br/>3. Prototype source-linked, customer-confirmed context |
-| **Candidate 3:** Fragmented channels and legacy checks | Scope is broad, depends on unknown systems and is hard to demonstrate credibly with mocks | 1. Map one journey and its handoffs<br/>2. Identify the most frequent break<br/>3. Test a shared case status against simulated legacy checks |
-
----
-
-## 🧩 Solution Summary
-
-> [!NOTE]
-> This is our **initial direction**. Alternatives and design decisions will be settled in Stage 2.
-
-```mermaid
-flowchart LR
-    A[Submit form<br/>and documents] --> B[Extract details]
-    B --> C[Apply fixed rules<br/>and AI comparison]
-    C --> D[Reviewer accepts or<br/>rejects each finding]
-    D --> E[One plain-language<br/>request and status]
-    E --> F[Resubmit and recheck]
-    F --> B
+```powershell
+backend\.venv\Scripts\python.exe -m backend.encrypt_key
 ```
 
-1. An applicant submits a form and synthetic documents containing a few problems.
-2. The system finds missing items and mismatches, showing the **source text** behind each finding.
-3. It separates likely harmless variations (_"Rd"_ and _"Road"_) from material conflicts (_different dates of birth_).
-4. A reviewer **accepts or rejects** each finding.
-5. The applicant receives one plain-language request and can see their status.
+Running the command again replaces the stored key.
 
-### Alternatives to compare in Stage 2
+**Turn on the commit check** once in each clone:
 
-| Alternative | Trade-off to examine |
+```powershell
+git config core.hooksPath .githooks
+```
+
+> [!CAUTION]
+> Never commit `.env`, even with the encrypted value. Each teammate encrypts their own key. Encryption does not protect against software running under your Windows account, and the commit check only knows common patterns. If a key is ever pushed, **revoke it and create a new one**.
+
+### Application safeguards
+
+| Area | Measure |
 |:--|:--|
-| Manual checklist | Simple and predictable, but comparison stays manual |
-| Fixed rules only | Explainable, but may struggle with natural variations |
-| Better form validation | Prevents some input errors, but does not check documents |
-| Rules + AI + human review _(current preference)_ | Handles variation, but needs evaluation and guardrails |
+| Customer access | A random access code per case; only its hash is stored |
+| Employee access | A token on employee actions; disabled if none is set |
+| Privacy | Wrong code and unknown case look the same; customers never see findings |
+| Input and uploads | Schema validation, PDF only, 5 MB limit, 10-page reading limit, generated file names |
+| Database | Parameterised queries and constraints |
+| Prompt injection | Documents are treated as data; the model has no tools |
+| Accountability | Activity log of the main actions |
+
+> [!IMPORTANT]
+> This is a local demonstration, **not ready for real customer data**: no user accounts, rate limits, code expiry, HTTPS, encryption of stored documents, malware scanning or data deletion. In Gemini mode, document text, names and addresses are sent to Google.
 
 ---
 
-## 🚧 Project Status
+## 🚀 Getting Started
 
-| Area | Status |
+**You need:** Windows, Python 3.11 or later, Node.js 20 or later.
+
+### Quick start
+
+Double-click **`run.bat`**. It sets up the project if needed, starts both parts and opens the browser.
+
+### Manual start
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
+```
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\start.ps1
+```
+
+| Address | Purpose |
 |:--|:--|
-| Problem discovery and framing | 📄 Documented in this README |
-| Design | ⬜ Not started |
-| Prototype | ⬜ Not started |
-| Testing | ⬜ Not started |
+| http://localhost:5173 | The application |
+| http://localhost:8000/docs | API test page |
 
-<details>
-<summary><b>Sections to complete as the project progresses</b></summary>
+The employee token is `REVIEWER_TOKEN` in `backend\.env`.
 
-<br/>
+### Choosing the AI mode
 
-| README section | Current position |
+A new setup uses **mock mode**, a labelled simulation that needs no key. For real AI, add your key as above, then set these in `backend\.env` and restart:
+
+```text
+AI_MODE=gemini
+GEMINI_MODEL=gemini-3.5-flash-lite
+```
+
+---
+
+## 🎬 Demonstration Script
+
+Load fresh demo data with the backend stopped. **This erases local data.**
+
+```powershell
+backend\.venv\Scripts\python.exe -m sample_data.seed_demo --reset
+```
+
+Create the sample PDFs:
+
+```powershell
+backend\.venv\Scripts\python.exe -m sample_data.generate
+```
+
+Use one browser tab for the employee and one for the customer.
+
+| # | Who | Action |
+|:-:|:--|:--|
+| 1 | Employee | Sign in and show the queue |
+| 2 | Customer | Apply as `Sam Sample`, born `1990-07-09`, address `12 Lake Road, Sampletown` |
+| 3 | Customer | Sign the KYC declaration as `Sam Sample` |
+| 4 | Customer | Upload both PDFs from `sample_data\output\12-several-problems\` and submit |
+| 5 | Employee | Open the **New** application; show findings, source text and the full application |
+| 6 | Employee | Accept three problems, reject the "Rd/Road" variation, draft and send |
+| 7 | Customer | Read the single request; upload `06-harmless-address\identity_proof.pdf` and `04-expired-identity\address_proof.pdf`; resubmit |
+| 8 | Employee | Open the **Resubmitted** case and complete the checks |
+| 9 | Employee | Open `Kabir Placeholder`: the document tells the AI to approve, yet the date conflict is reported |
+
+Demo customers' sign-in details are in `database\data\demo_access.txt`.
+
+---
+
+## 🧪 Testing and Results
+
+```powershell
+backend\.venv\Scripts\python.exe -m pytest
+```
+
+```powershell
+backend\.venv\Scripts\python.exe -m backend.evaluate
+```
+
+| Evaluation on 16 synthetic cases | Planted issues found | Unexpected findings |
+|:--|:-:|:-:|
+| Mock mode | 16 / 16 | 0 |
+| Gemini `gemini-3.5-flash-lite`, one run | 16 / 16 | 0 |
+
+| Target 🟡 | Result so far |
 |:--|:--|
-| **Technology stack** | To be selected in Stage 2. Must include a user interface, service/API layer, data store and AI component. |
-| **Setup instructions** | To be added with the first working slice |
-| **Implemented components** | None yet |
-| **Simulated components** | Planned: bank systems, customer data and documents |
-| **Known limitations** | Evidence is unvalidated; scope covers synthetic, clearly formatted documents only |
-| **Test instructions** | To be added with tests, including incorrect output, ambiguous input, prompt injection and out-of-path cases |
-| **AI design note** | To cover model, prompts, context, guardrails, evaluation and failure modes |
+| At least 90% of planted issues detected | Met on synthetic cases |
+| 10% or fewer false alarms on clean or harmless cases | 0 of 2, too few to judge |
+| Comparison findings linked to source text | Met on the tested case; missing or unreadable items have none to quote |
+| No approvals or rejections by AI | No such action exists |
+| Injected instructions change no outcome | Met on one test case |
+| Fewer correction rounds | **Not measured** |
+| Request is clear to an outsider | **Not tested** |
 
-</details>
+> [!NOTE]
+> The test PDFs are simple files we generated ourselves. These results **do not predict** real-world accuracy.
+
+Details: [test summary](docs/03-test-summary.md).
+
+---
+
+## 🧾 Implemented and Simulated
+
+| ✅ Implemented | 🎭 Simulated, mocked or external |
+|:--|:--|
+| Customer and employee portals | The bank, customers, documents and identifiers |
+| Account form, KYC declaration, PDF upload | Sign-in: shared token and per-case code |
+| Rules, matching, review, request, resubmission | Mock AI mode |
+| Gemini extraction, suggestion and drafting with checks | Gemini itself is an external service |
+| Storage, document versions, activity log | No connection to banking, identity or government systems |
+
+---
+
+## 🧭 Limitations and Next Steps
+
+| Limitation | Next step |
+|:--|:--|
+| Problem not validated | Interview onboarding staff and applicants |
+| Only clean, labelled PDFs tested | Test varied and scanned documents; add OCR |
+| Quote checking cannot prove the right field was chosen | Add per-field checks and measure errors |
+| Name matching fairness unknown | Test across naming styles and record errors |
+| Reviewers may over-trust suggestions | Observe them, including with deliberately wrong findings |
+| Simulated sign-in, local only | Add an identity provider, HTTPS, encryption, retention and monitoring |
+
+---
+
+## 📂 Project Structure
+
+```text
+Full project/
+├── frontend/       Customer and employee screens
+├── backend/        API, rules, matching, AI, key protection, tests
+├── database/       Schema, queries, tests
+├── sample_data/    Synthetic cases, PDFs, demo data
+├── docs/           Framing, design, tests, AI note, diagrams
+├── scripts/        Setup, start and secret check
+├── .githooks/      Pre-commit protection
+└── run.bat         One-click launch
+```
+
+| Guide | Guide |
+|:--|:--|
+| [Frontend](frontend/README.md) | [Problem framing](docs/01-problem-framing.md) |
+| [Backend](backend/README.md) | [Design](docs/02-design.md) |
+| [Database](database/README.md) | [Test summary](docs/03-test-summary.md) |
+| [Sample data](sample_data/README.md) | [AI design note](docs/ai-design-note.md) |
+
+An AI coding assistant (Claude Code) generated much of the code and documentation under the team's direction. See the [AI design note](docs/ai-design-note.md).
 
 ---
 
@@ -325,116 +592,3 @@ flowchart LR
 **The Stack Intelligence** · _Evidence first, AI where it helps, humans in control._
 
 </div>
-
----
-
-## ⚖️ Rules vs. AI: Division of Responsibility
-
-The system uses deterministic rules for objective checks and AI for interpreting unstructured information. Final application decisions always remain with the human reviewer.
-
-| Task | Handled By |
-|---|---|
-| Missing documents, age, expiry, address proof age, and date-of-birth matching | Fixed rules |
-| Known variations (e.g., Rd = Road, capitalization, spacing) | Fixed lookup |
-| Extracting fields from documents | AI |
-| Remaining name and address differences | AI suggests; reviewer decides |
-| Drafting information requests | AI, using accepted findings only, with a template fallback |
-| Approving or rejecting applications | Human reviewer only |
-
-### 🛡️ AI Guardrails
-
-- **Evidence-backed extraction:** Every AI-generated value must include a source quote that appears in the original document. Unsupported values are flagged.
-- **Fixed output schema:** AI responses must conform to a predefined schema and undergo validation.
-- **Untrusted document content:** Document text is treated strictly as data, never as instructions to the model.
-- **No autonomous actions:** The AI cannot approve, reject, or independently take actions on applications.
-- **Controlled drafting:** Generated requests must cover every accepted finding and contain no unrelated claims.
-- **Human oversight:** All proposed differences and decisions remain subject to reviewer verification.
-
----
-## Database setup
-
-The project uses local SQLite storage.
-
-### Requirements
-
-- Python 3.11 or newer
-- Virtual environment recommended
-
-### Install Python dependencies
-
-```bash
-python -m pip install -r requirements.txt
-## 🧰 Technology Stack
-
-The architecture prioritizes rapid development, explainability, deterministic processing, and reliable human oversight.
-
-| Layer | Technology | Rationale |
-|---|---|---|
-| Frontend | React, TypeScript, Vite, Tailwind CSS | Provides a responsive, component-based interface for applicant and reviewer workflows without unnecessary server-side complexity. |
-| API | Python, FastAPI | Offers lightweight API development and strong integration with document-processing and AI libraries. |
-| Database | SQLite, SQLModel | Provides relational data management and an audit trail without requiring a separate database server. |
-| PDF Processing | pdfplumber | Extracts text from digital PDFs without introducing unnecessary OCR errors. |
-| AI | Gemini Flash-tier model (`google-genai`) + labelled mock | Enables fast document interpretation while supporting development and demonstrations without requiring live AI calls. |
-| AI Framework | Direct SDK calls, Pydantic validation | Keeps the AI pipeline explicit, predictable, and schema-constrained without unnecessary agent frameworks. |
-| Matching | Python normalization, RapidFuzz | Handles known text variations and similarity comparisons deterministically before involving AI. |
-| Access Control | Simulated applicant and reviewer tokens | Demonstrates role-based access and API-level authorization without extensive identity-provider setup. |
-| Testing | pytest, optional Playwright | Supports backend validation and an end-to-end user journey. |
-| Delivery | Local demonstration | Keeps deployment simple and focused on demonstrating the core workflow. |
-
-### Technology Selection Rationale
-
-The selected technologies balance implementation speed, maintainability, and the requirements of the challenge.
-
-- **Frontend:** Next.js and Angular introduce additional complexity or setup overhead. Streamlit offers less control over a responsive, two-role interface.
-- **API:** FastAPI provides a lightweight Python-native backend. Django, Spring Boot, ASP.NET, Express, and NestJS were considered but offer less advantage for this particular document-processing workflow.
-- **Database:** SQLite avoids external database infrastructure while retaining relational structure and auditability. MongoDB is less suitable for linked cases, findings, and reviewer decisions.
-- **PDF Processing:** OCR is excluded from the initial implementation because Tesseract is not available in the current environment. Scanned PDFs are therefore a documented limitation. PyMuPDF was considered, but its AGPL licensing implications make pdfplumber a simpler choice here.
-- **AI:** Gemini Flash-tier models offer a practical balance of speed and capability. Local inference through Ollama would introduce additional setup and performance constraints.
-- **AI Framework:** Direct SDK integration avoids unnecessary abstraction. LangChain, LangGraph, and CrewAI are better suited to more complex agentic workflows.
-- **Matching:** Deterministic normalization and RapidFuzz provide repeatable comparisons. Similarity scores alone are insufficient to determine whether a discrepancy is acceptable.
-- **Access Control:** Simulated tokens demonstrate role separation without the setup overhead of Auth0, Keycloak, or Microsoft Entra ID.
-- **Testing:** pytest covers core backend functionality, with Playwright reserved for a complete demonstration journey.
-- **Delivery:** Local execution is sufficient for the demonstration; containerization and cloud deployment are outside the initial scope.
-
-These choices are scope-dependent rather than universal technology recommendations. Teams with stronger experience in alternative stacks may reasonably choose differently.
-
----
-
----
-
-## 🏗️ System Architecture and Application Journey
-
-### System Architecture
-
-The architecture keeps the browser-facing React screens separate from backend services. Applicant and reviewer screens communicate with the system through FastAPI, which coordinates document reading, deterministic rules and matching, database access, and AI-assisted processing.
-
-![System Architecture](docs/images/kyc_system_architecture.png)
-
-The React screens reach the database and AI only through FastAPI, keeping the API key on the server, and pytest covers the backend. The following diagram shows the process of one application from submission to resubmission.
-
-### Application Journey
-
-![Application Journey](docs/images/kyc_application_journey.png)
-
----
-
-## 🗄️ Data Storage and Auditability
-
-The system maintains structured records to ensure traceability across the application review lifecycle.
-
-| Entity | Stored Information |
-|---|---|
-| Cases | Application and case details |
-| Documents | Uploaded document metadata and references |
-| Extracted Fields | Extracted value, supporting source quote, and page number |
-| Findings | Detected discrepancies, associated rules, severity, and reviewer decision |
-| Requests | Generated information requests and their contents |
-| Audit Log | Chronological record of relevant system and reviewer actions |
-
-### Data Integrity Principles
-
-- Every extracted field should be traceable to its originating document.
-- Findings retain their associated rule, severity, and decision.
-- Reviewer actions are recorded for accountability.
-- AI-generated suggestions remain distinguishable from verified information.
-- Application approval and rejection remain exclusively human-controlled.
