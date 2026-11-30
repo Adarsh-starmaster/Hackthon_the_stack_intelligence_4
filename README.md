@@ -39,10 +39,10 @@
 
 **Team name:** The Stack Intelligence
 
-| # | Name |
-|:-:|:--|
-| 1 | Aarav Nautiyal |
-| 2 | Rachit |
+| # | Name | Role |
+|:-:|:--|:--|
+| 1 | Aarav Nautiyal | Backend Development |
+| 2 | Rachit | Frontend Development |
 | 3 | Nancy Bansal |
 | 4 | Adarsh Singh |
 
