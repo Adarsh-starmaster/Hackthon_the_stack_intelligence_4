@@ -8,8 +8,8 @@ import secrets
 
 from fastapi import Header, HTTPException
 
-from backend import store
 from backend.config import get_settings
+from database import repository as store
 
 
 def new_access_code():

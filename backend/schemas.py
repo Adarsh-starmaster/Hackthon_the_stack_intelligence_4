@@ -7,6 +7,9 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 CaseStatus = Literal["submitted", "in_review", "needs_information", "complete"]
 DocumentType = Literal["identity_proof", "address_proof"]
+AccountType = Literal["savings", "current"]
+IncomeBand = Literal["under_3_lakh", "3_to_10_lakh", "10_to_25_lakh", "over_25_lakh"]
+FundsSource = Literal["salary", "business", "savings", "pension", "family", "other"]
 
 
 class ApplicationForm(BaseModel):
@@ -17,6 +20,8 @@ class ApplicationForm(BaseModel):
     address: str = Field(min_length=5, max_length=250)
     email: str = Field(max_length=120, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
     phone: str = Field(min_length=7, max_length=20, pattern=r"^[0-9+()\- ]+$")
+
+    account_type: AccountType = "savings"
 
     @field_validator("full_name", "address")
     @classmethod
@@ -33,12 +38,45 @@ class ApplicationForm(BaseModel):
         return value
 
 
+class KycDeclaration(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+
+    occupation: str = Field(min_length=2, max_length=80)
+    annual_income: IncomeBand
+    source_of_funds: FundsSource
+    politically_exposed: bool
+    foreign_tax_resident: bool
+    additional_details: str = Field(default="", max_length=500)
+    signature_name: str = Field(min_length=2, max_length=100)
+    accepted: Literal[True]
+
+    @field_validator("occupation", "signature_name")
+    @classmethod
+    def single_line(cls, value):
+        if not value.isprintable():
+            raise ValueError("must be a single line of text")
+        return value
+
+
+class KycOut(BaseModel):
+    occupation: str
+    annual_income: str
+    source_of_funds: str
+    politically_exposed: bool
+    foreign_tax_resident: bool
+    additional_details: str
+    signature_name: str
+    accepted: bool
+    updated_at: str
+
+
 class ApplicationOut(BaseModel):
     full_name: str
     date_of_birth: str
     address: str
     email: str
     phone: str
+    account_type: str
 
 
 class DocumentOut(BaseModel):
@@ -46,6 +84,8 @@ class DocumentOut(BaseModel):
     document_type: str
     filename: str
     processing_status: str
+    size_bytes: int
+    uploaded_at: str
 
 
 class CaseCreated(BaseModel):
@@ -60,6 +100,7 @@ class ApplicantCase(BaseModel):
     case_id: str
     status: CaseStatus
     application: ApplicationOut
+    kyc: Optional[KycOut]
     documents: List[DocumentOut]
     request_message: Optional[str] = None
     request_sent_at: Optional[str] = None
@@ -73,6 +114,9 @@ class CaseSummary(BaseModel):
     check_round: int
     finding_count: int
     pending_count: int
+    account_type: str
+    submitted_at: Optional[str]
+    document_count: int
 
 
 class Evidence(BaseModel):
@@ -101,6 +145,7 @@ class Finding(BaseModel):
 
 class ReviewDocument(DocumentOut):
     extraction_mode: str
+    is_current: bool
 
 
 class CorrectionRequest(BaseModel):
@@ -125,7 +170,10 @@ class ReviewCase(BaseModel):
     check_round: int
     ai_mode: str
     application: ApplicationOut
+    kyc: Optional[KycOut]
+    submitted_at: Optional[str]
     documents: List[ReviewDocument]
+    document_history: List[ReviewDocument]
     fields: List[Evidence]
     findings: List[Finding]
     request: Optional[CorrectionRequest]

@@ -9,10 +9,10 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from backend import store
 from backend.config import get_settings, load_env_file
-from backend.database import init_database
 from backend.routers import cases, review
+from database import repository as store
+from database.connection import init_database
 
 
 def create_app():
