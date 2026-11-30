@@ -29,7 +29,8 @@
 13. [Project Status](#-project-status)
 14. [Rules vs. AI: Division of Responsibility](#️-rules-vs-ai-division-of-responsibility)
 15. [Technology Stack](#-technology-stack)
-16. [Data Storage and Auditability](#️-data-storage-and-auditability)
+16. [System Architecture and Application Journey](#️-system-architecture-and-application-journey)
+17. [Data Storage and Auditability](#️-data-storage-and-auditability)
 
 ---
 
@@ -387,6 +388,24 @@ These choices are scope-dependent rather than universal technology recommendatio
 
 ---
 
+---
+
+## 🏗️ System Architecture and Application Journey
+
+### System Architecture
+
+The architecture keeps the browser-facing React screens separate from backend services. Applicant and reviewer screens communicate with the system through FastAPI, which coordinates document reading, deterministic rules and matching, database access, and AI-assisted processing.
+
+![System Architecture](docs/images/kyc_system_architecture.png)
+
+The React screens reach the database and AI only through FastAPI, keeping the API key on the server, and pytest covers the backend. The following diagram shows the process of one application from submission to resubmission.
+
+### Application Journey
+
+![Application Journey](docs/images/kyc_application_journey.png)
+
+---
+
 ## 🗄️ Data Storage and Auditability
 
 The system maintains structured records to ensure traceability across the application review lifecycle.
@@ -407,4 +426,3 @@ The system maintains structured records to ensure traceability across the applic
 - Reviewer actions are recorded for accountability.
 - AI-generated suggestions remain distinguishable from verified information.
 - Application approval and rejection remain exclusively human-controlled.
-
