@@ -100,139 +100,139 @@ class DatabaseTests(unittest.TestCase):
                 "synthetic_reviewer",
                 self.database_path,
             )
+    def test_finding_has_evidence(self):
+        add_case(
+            "CASE-SYNTH-100",
+            "Test Applicant",
+            self.database_path,
+        )
+
+        add_finding(
+            "CASE-SYNTH-100",
+            "FIND-SYNTH-100",
+            "date_of_birth",
+            "material_conflict",
+            "high",
+            "The application and identity document dates differ.",
+            self.database_path,
+        )
+
+        add_field_observation(
+            "OBS-SYNTH-100",
+            "CASE-SYNTH-100",
+            "application_form",
+            "date_of_birth",
+            "1988-03-14",
+            "1988-03-14",
+            None,
+            None,
+            self.database_path,
+        )
+
+        link_finding_to_evidence(
+            "FIND-SYNTH-100",
+            "OBS-SYNTH-100",
+            self.database_path,
+        )
+
+        evidence = get_finding_evidence(
+            "FIND-SYNTH-100",
+            self.database_path,
+        )
+
+        self.assertEqual(len(evidence), 1)
+        self.assertEqual(evidence[0]["field_value"], "1988-03-14")
+
+    def test_material_conflict_keeps_source_evidence(self):
+        add_case(
+            "CASE-SYNTH-100",
+            "Test Applicant",
+            self.database_path,
+        )
+
+        add_document(
+            "CASE-SYNTH-100",
+            "DOC-SYNTH-100",
+            "identity_proof",
+            "synthetic_identity.txt",
+            True,
+            self.database_path,
+        )
+
+        add_field_observation(
+            "OBS-APP-DOB",
+            "CASE-SYNTH-100",
+            "application_form",
+            "date_of_birth",
+            "1988-03-14",
+            "1988-03-14",
+            None,
+            None,
+            self.database_path,
+        )
+
+        add_field_observation(
+            "OBS-DOC-DOB",
+            "CASE-SYNTH-100",
+            "document",
+            "date_of_birth",
+            "1988-03-19",
+            "Date of birth: 1988-03-19",
+            "DOC-SYNTH-100",
+            1,
+            self.database_path,
+        )
+
+        add_finding(
+            "CASE-SYNTH-100",
+            "FIND-SYNTH-100",
+            "date_of_birth",
+            "material_conflict",
+            "high",
+            "The application and identity document dates differ.",
+            self.database_path,
+        )
+
+        link_finding_to_evidence(
+            "FIND-SYNTH-100",
+            "OBS-APP-DOB",
+            self.database_path,
+        )
+
+        link_finding_to_evidence(
+            "FIND-SYNTH-100",
+            "OBS-DOC-DOB",
+            self.database_path,
+        )
+
+        evidence = get_finding_evidence(
+            "FIND-SYNTH-100",
+            self.database_path,
+        )
+
+        self.assertEqual(len(evidence), 2)
+        self.assertEqual(
+            set(item["source_type"] for item in evidence),
+            {"application_form", "document"},
+        )
+
+        set_finding_decision(
+            "CASE-SYNTH-100",
+            "FIND-SYNTH-100",
+            "accepted",
+            "synthetic_reviewer",
+            self.database_path,
+        )
+
+        findings = get_case_findings(
+            "CASE-SYNTH-100",
+            self.database_path,
+        )
+
+        self.assertEqual(findings[0]["status"], "accepted")
+
 
 
 if __name__ == "__main__":
     unittest.main()
-
-def test_finding_has_evidence(self):
-    add_case(
-        "CASE-SYNTH-100",
-        "Test Applicant",
-        self.database_path,
-    )
-
-    add_finding(
-        "CASE-SYNTH-100",
-        "FIND-SYNTH-100",
-        "date_of_birth",
-        "material_conflict",
-        "high",
-        "The application and identity document dates differ.",
-        self.database_path,
-    )
-
-    add_field_observation(
-        "OBS-SYNTH-100",
-        "CASE-SYNTH-100",
-        "application_form",
-        "date_of_birth",
-        "1988-03-14",
-        "1988-03-14",
-        None,
-        None,
-        self.database_path,
-    )
-
-    link_finding_to_evidence(
-        "FIND-SYNTH-100",
-        "OBS-SYNTH-100",
-        self.database_path,
-    )
-
-    evidence = get_finding_evidence(
-        "FIND-SYNTH-100",
-        self.database_path,
-    )
-
-    self.assertEqual(len(evidence), 1)
-    self.assertEqual(evidence[0]["field_value"], "1988-03-14")
-
-def test_material_conflict_keeps_source_evidence(self):
-    add_case(
-        "CASE-SYNTH-100",
-        "Test Applicant",
-        self.database_path,
-    )
-
-    add_document(
-        "CASE-SYNTH-100",
-        "DOC-SYNTH-100",
-        "identity_proof",
-        "synthetic_identity.txt",
-        True,
-        self.database_path,
-    )
-
-    add_field_observation(
-        "OBS-APP-DOB",
-        "CASE-SYNTH-100",
-        "application_form",
-        "date_of_birth",
-        "1988-03-14",
-        "1988-03-14",
-        None,
-        None,
-        self.database_path,
-    )
-
-    add_field_observation(
-        "OBS-DOC-DOB",
-        "CASE-SYNTH-100",
-        "document",
-        "date_of_birth",
-        "1988-03-19",
-        "Date of birth: 1988-03-19",
-        "DOC-SYNTH-100",
-        1,
-        self.database_path,
-    )
-
-    add_finding(
-        "CASE-SYNTH-100",
-        "FIND-SYNTH-100",
-        "date_of_birth",
-        "material_conflict",
-        "high",
-        "The application and identity document dates differ.",
-        self.database_path,
-    )
-
-    link_finding_to_evidence(
-        "FIND-SYNTH-100",
-        "OBS-APP-DOB",
-        self.database_path,
-    )
-
-    link_finding_to_evidence(
-        "FIND-SYNTH-100",
-        "OBS-DOC-DOB",
-        self.database_path,
-    )
-
-    evidence = get_finding_evidence(
-        "FIND-SYNTH-100",
-        self.database_path,
-    )
-
-    self.assertEqual(len(evidence), 2)
-    self.assertEqual(
-        set(item["source_type"] for item in evidence),
-        {"application_form", "document"},
-    )
-
-    set_finding_decision(
-        "CASE-SYNTH-100",
-        "FIND-SYNTH-100",
-        "accepted",
-        "synthetic_reviewer",
-        self.database_path,
-    )
-
-    findings = get_case_findings(
-        "CASE-SYNTH-100",
-        self.database_path,
-    )
-
-    self.assertEqual(findings[0]["status"], "accepted")
 
